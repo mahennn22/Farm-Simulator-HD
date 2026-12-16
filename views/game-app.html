@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1b4b2f">
+  <title>Farm Simulator HD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <div id="loading"><div class="spinner"></div><span>Memuat dunia pertanian...</span></div>
+
+  <main id="game"></main>
+
+  <!-- LOBI -->
+  <section id="lobby" hidden>
+    <div class="lobby-card">
+      <h1>Farm Simulator <small>HD</small></h1>
+      <p class="sub">Bertani bareng teman. Progresmu tersimpan otomatis.</p>
+
+      <label class="field">Nama petani
+        <input id="nameInput" maxlength="16" placeholder="Petani" autocomplete="off">
+      </label>
+
+      <button id="btnContinue" class="primary" hidden>Lanjutkan kebun <span id="lastRoom"></span></button>
+      <button id="btnCreate" class="primary">Buat dunia baru</button>
+
+      <div class="join-row">
+        <input id="roomInput" maxlength="8" placeholder="Kode dunia" autocomplete="off" autocapitalize="characters">
+        <button id="btnJoin">Gabung</button>
+      </div>
+      <p id="lobbyMsg" class="msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div id="hud" hidden>
+    <header class="topbar">
+      <div class="brand">Farm Simulator</div>
+      <div class="stats">
+        <span id="money">💰 $0</span>
+        <span id="level">⭐ Lv 1</span>
+        <span id="online">👥 1</span>
+        <span id="roomChip" title="Kode dunia">🏡 -----</span>
+      </div>
+    </header>
+
+    <nav class="menu">
+      <button id="btnInvite" title="Undang teman mabar">👥<b>Undang</b></button>
+      <button id="btnCard" title="Kartu nama petani">🪪<b>Kartu</b></button>
+      <button id="btnSave" title="Simpan game">💾<b>Simpan</b></button>
+      <button id="btnExit" class="danger" title="Simpan dan keluar">🚪<b>Keluar</b></button>
+      <select id="quality" title="Kualitas grafis" aria-label="Kualitas grafis">
+        <option value="low">Hemat</option>
+        <option value="mid">Sedang</option>
+        <option value="hd">HD</option>
+      </select>
+    </nav>
+
+    <section class="panel">
+      <div class="selected" id="selected">Pilih petak tanah untuk mulai bertani.</div>
+      <div class="actions">
+        <button id="plant">🌱 Tanam</button>
+        <button id="water">💧 Siram</button>
+        <button id="harvest">🧺 Panen</button>
+      </div>
+      <div class="seedbar" id="seedbar" aria-label="Toko dan pilihan benih"></div>
+      <div class="help">PC: WASD/panah gerak, Q/E putar kamera, scroll zoom, klik petak. HP: joystick, geser untuk memutar, cubit untuk zoom.</div>
+    </section>
+
+    <div id="joystick" aria-label="Joystick"><div id="stick"></div></div>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <!-- Modal undang -->
+  <div class="modal" id="inviteModal" hidden>
+    <div class="modal-card">
+      <h2>Undang teman mabar</h2>
+      <p>Bagikan kode atau link ini. Semua orang di dunia yang sama berkebun bersama di petak yang sama.</p>
+      <div class="code" id="inviteCode">-----</div>
+      <input id="inviteLink" readonly aria-label="Link undangan">
+      <div class="row">
+        <button id="copyLink">📋 Salin link</button>
+        <button id="shareLink" hidden>📤 Bagikan</button>
+      </div>
+      <h3>Pemain online</h3>
+      <ul id="playerList"></ul>
+      <div class="row"><button class="ghost" data-close>Tutup</button></div>
+    </div>
+  </div>
+
+  <!-- Modal kartu nama -->
+  <div class="modal" id="cardModal" hidden>
+    <div class="modal-card wide">
+      <h2 id="cardHeading">Kartu nama petani</h2>
+      <canvas id="cardCanvas" width="2000" height="1200"></canvas>
+      <div id="cardForm" class="form-grid">
+        <label class="field">Nama <input id="cName" maxlength="16"></label>
+        <label class="field">Gelar <input id="cTitle" maxlength="24" list="titles"></label>
+        <label class="field">Nama kebun <input id="cFarm" maxlength="28"></label>
+        <label class="field">Tanaman favorit <select id="cFav"></select></label>
+        <label class="field span2">Motto <input id="cMotto" maxlength="60"></label>
+        <label class="field">Warna baju <input id="cColor" type="color" value="#e76f51"></label>
+        <datalist id="titles">
+          <option>Petani Pemula</option><option>Juragan Kebun</option><option>Raja Gandum</option>
+          <option>Ratu Wortel</option><option>Master Panen</option><option>Penjaga Ladang</option>
+        </datalist>
+      </div>
+      <div class="row">
+        <button id="cardSave">💾 Simpan kartu</button>
+        <button id="cardDownload">⬇ Unduh PNG</button>
+        <button class="ghost" data-close>Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

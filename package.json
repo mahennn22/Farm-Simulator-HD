@@ -1,0 +1,17 @@
+{
+  "name": "farm-simulator",
+  "version": "3.0.0",
+  "description": "Farm Simulator HD 3D multiplayer with account portal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
