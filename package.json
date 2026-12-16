@@ -4,10 +4,12 @@
   "description": "Farm Simulator HD 3D multiplayer with account portal",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node --require @opentelemetry/auto-instrumentations-node/register server.js",
     "dev": "node server.js"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.84.1",
     "express": "^4.21.2",
     "socket.io": "^4.8.1"
   },
